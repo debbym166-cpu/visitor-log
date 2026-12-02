@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Movement records{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><span class="eyebrow">SUPERVISOR VIEW</span><h1>Visitor movement records</h1><p class="muted">Search the estate register. Results are limited to the first 250 matching records.</p></div>
+</section>
+<section class="panel search-panel">
+  <form method="get" class="search-form">
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+    <div class="button-row"><button class="button button-primary" type="submit">Search records</button><a class="button button-quiet" href="{% url 'supervisor_search' %}">Clear</a></div>
+  </form>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Matching visits</h2><span class="muted">{{ visits|length }} shown</span></div>
+  {% if result_limit %}<p class="notice">There are more than 250 matches. Add filters to narrow the results.</p>{% endif %}
+  {% if visits %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Visitor</th><th>Resident / unit</th><th>Purpose</th><th>Requested</th><th>Arrival</th><th>Departure</th><th>Status</th><th>Logged by</th></tr></thead>
+    <tbody>{% for visit in visits %}
+      <tr>
+        <td><strong>{{ visit.visitor_name }}</strong>{% if visit.visitor_phone %}<small>{{ visit.visitor_phone }}</small>{% endif %}{% if visit.visitor_id_reference %}<small>ID ref: {{ visit.visitor_id_reference }}</small>{% endif %}</td>
+        <td>{{ visit.resident.get_full_name|default:visit.resident.username }}<small>Unit {{ visit.resident.resident_profile.unit_number|default:"Not set" }}</small></td>
+        <td>{{ visit.purpose }}</td>
+        <td>{{ visit.requested_at|date:"M j, Y · H:i" }}<small>Expected {{ visit.expected_at|date:"M j · H:i" }}</small></td>
+        <td>{{ visit.checked_in_at|date:"M j, Y · H:i"|default:"—" }}</td>
+        <td>{{ visit.checked_out_at|date:"M j, Y · H:i"|default:"—" }}</td>
+        <td><span class="badge badge-{{ visit.status }}">{{ visit.get_status_display }}</span>{% if visit.resident_response %}<small>{{ visit.resident_response }}</small>{% endif %}</td>
+        <td>{{ visit.recorded_by.get_full_name|default:visit.recorded_by.username }}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty-state"><h3>No matching records</h3><p>Try changing or clearing the search filters.</p></div>{% endif %}
+</section>
+{% endblock %}

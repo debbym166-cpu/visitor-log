@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Gatehouse{% endblock %} · Gatehouse</title>
+  <link rel="stylesheet" href="{% static 'visits/site.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">G</span> Gatehouse</a>
+    {% if user.is_authenticated %}
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        {% if user.resident_profile.role == 'security' or user.resident_profile.role == 'supervisor' %}
+          <a href="{% url 'create_visit' %}">New visitor</a>
+        {% endif %}
+        {% if user.resident_profile.role == 'supervisor' %}
+          <a href="{% url 'supervisor_search' %}">Movement records</a>
+        {% endif %}
+        <span class="user-label">{{ user.get_full_name|default:user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="link-button" type="submit">Sign out</button>
+        </form>
+      </nav>
+    {% endif %}
+  </header>
+  <main class="page">
+    {% if messages %}
+      <div class="messages" role="status">
+        {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">Estate visitor register · Access to visitor records is restricted</footer>
+</body>
+</html>

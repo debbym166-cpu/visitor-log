@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Resident dashboard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><span class="eyebrow">RESIDENT PORTAL</span><h1>Your visitor requests</h1>
+    <p class="muted">Review requests addressed to your home and let the gate know your decision.</p></div>
+  <div class="unit-chip">UNIT <strong>{{ user.resident_profile.unit_number|default:"Not set" }}</strong></div>
+</section>
+<div class="stat-row"><div class="stat-card"><span>Awaiting your response</span><strong>{{ pending_count }}</strong></div><div class="stat-card"><span>All requests</span><strong>{{ visits.count }}</strong></div></div>
+<section class="panel">
+  <div class="panel-heading"><h2>Recent activity</h2><span class="muted">Your household only</span></div>
+  {% if visits %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Visitor</th><th>Purpose</th><th>Expected</th><th>Status</th><th>Response</th></tr></thead>
+    <tbody>{% for visit in visits %}
+      <tr>
+        <td><strong>{{ visit.visitor_name }}</strong><small>Logged {{ visit.requested_at|date:"M j, Y · H:i" }}</small></td>
+        <td>{{ visit.purpose }}</td>
+        <td>{{ visit.expected_at|date:"M j, Y · H:i" }}</td>
+        <td><span class="badge badge-{{ visit.status }}">{{ visit.get_status_display }}</span>
+          {% if visit.checked_in_at %}<small>Arrived {{ visit.checked_in_at|date:"M j · H:i" }}</small>{% endif %}
+          {% if visit.checked_out_at %}<small>Departed {{ visit.checked_out_at|date:"M j · H:i" }}</small>{% endif %}
+        </td>
+        <td>
+          {% if visit.status == 'pending' %}
+          <form method="post" action="{% url 'respond_to_visit' visit.id %}" class="response-form">
+            {% csrf_token %}
+            <input type="text" name="response" maxlength="240" placeholder="Optional note">
+            <div class="button-row"><button class="button button-primary" name="decision" value="approved">Approve</button><button class="button button-danger" name="decision" value="declined">Decline</button></div>
+          </form>
+          {% elif visit.resident_response %}<span class="muted">{{ visit.resident_response }}</span>{% else %}<span class="muted">—</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty-state"><span class="empty-icon">✳</span><h3>No visitor requests yet</h3><p>New requests from the gate will appear here.</p></div>{% endif %}
+</section>
+{% endblock %}

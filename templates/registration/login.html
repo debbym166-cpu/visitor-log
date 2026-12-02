@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="login-wrap">
+  <div class="login-art">
+    <span class="eyebrow">RESIDENTIAL ESTATE</span>
+    <h1>A safer welcome starts at the gate.</h1>
+    <p>Manage visitor approvals and keep an accurate record of every arrival and departure.</p>
+    <div class="login-stamp">VISITOR<br>MANAGEMENT</div>
+  </div>
+  <div class="login-card">
+    <span class="eyebrow">GATEHOUSE PORTAL</span>
+    <h2>Welcome back</h2>
+    <p class="muted">Sign in with your estate account to continue.</p>
+    {% if form.errors %}<p class="form-error" role="alert">Your username or password was incorrect. Please try again.</p>{% endif %}
+    <form method="post" class="stack-form">
+      {% csrf_token %}
+      <div class="field"><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}</div>
+      <div class="field"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="button button-primary button-wide" type="submit">Sign in</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

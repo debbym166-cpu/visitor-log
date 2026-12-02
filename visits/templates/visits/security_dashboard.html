@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Gate dashboard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><span class="eyebrow">GATE OPERATIONS</span><h1>Visitor activity</h1><p class="muted">Review resident decisions and keep arrivals and departures up to date.</p></div>
+  <a class="button button-primary" href="{% url 'create_visit' %}">＋ Log a visitor</a>
+</section>
+<div class="stat-row">
+  <div class="stat-card"><span>Awaiting residents</span><strong>{{ pending_count }}</strong></div>
+  <div class="stat-card"><span>Currently on site</span><strong>{{ on_site_count }}</strong></div>
+</div>
+<section class="panel">
+  <div class="panel-heading"><h2>Open visits</h2>{% if can_search %}<a href="{% url 'supervisor_search' %}">Search all records →</a>{% endif %}</div>
+  {% if visits %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Visitor</th><th>Resident / unit</th><th>Purpose</th><th>Status</th><th>Gate action</th></tr></thead>
+    <tbody>{% for visit in visits %}
+      <tr>
+        <td><strong>{{ visit.visitor_name }}</strong>
+          {% if visit.visitor_phone %}<small>{{ visit.visitor_phone }}</small>{% endif %}
+          <small>Expected {{ visit.expected_at|date:"M j · H:i" }}</small>
+        </td>
+        <td>{{ visit.resident.get_full_name|default:visit.resident.username }}<small>Unit {{ visit.resident.resident_profile.unit_number|default:"Not set" }}</small></td>
+        <td>{{ visit.purpose }}</td>
+        <td><span class="badge badge-{{ visit.status }}">{{ visit.get_status_display }}</span>
+          {% if visit.status == 'pending' %}<small>Request sent {{ visit.requested_at|date:"M j · H:i" }}</small>{% endif %}
+        </td>
+        <td>
+          {% if visit.status == 'approved' %}
+            <form method="post" action="{% url 'check_in' visit.id %}">{% csrf_token %}<button class="button button-primary" type="submit">Record arrival</button></form>
+          {% elif visit.status == 'checked_in' %}
+            <small>Arrived {{ visit.checked_in_at|date:"M j · H:i" }}</small>
+            <form method="post" action="{% url 'check_out' visit.id %}">{% csrf_token %}<button class="button button-secondary" type="submit">Record departure</button></form>
+          {% else %}<span class="muted">Waiting for resident</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty-state"><h3>No open visits</h3><p>New visitor requests will appear here.</p></div>{% endif %}
+</section>
+{% endblock %}
